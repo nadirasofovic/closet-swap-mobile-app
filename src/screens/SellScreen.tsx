@@ -1,5 +1,16 @@
 import React, { useState } from "react";
-import { Alert, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  Alert,
+  Image,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import * as ImagePicker from "expo-image-picker";
 import { useListings } from "../context/ListingsContext";
 import { ListingCondition } from "../types/listing";
 import { useNavigation } from "@react-navigation/native";
@@ -16,11 +27,30 @@ export function SellScreen() {
   const [priceKM, setPriceKM] = useState("");
   const [location, setLocation] = useState("");
   const [condition, setCondition] = useState<ListingCondition>("Good");
-  const [imageUrl, setImageUrl] = useState("https://picsum.photos/seed/new/600/600");
+  const [imageUri, setImageUri] = useState<string | null>(null);
+
+  const pickImage = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert("Permission needed", "Moramo imati pristup galeriji.");
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      quality: 0.7,
+      allowsEditing: true,
+      aspect: [1, 1],
+    });
+
+    if (!result.canceled) {
+      setImageUri(result.assets[0].uri);
+    }
+  };
 
   const submit = () => {
-    if (!title.trim() || !brand.trim() || !size.trim() || !priceKM.trim() || !location.trim()) {
-      Alert.alert("Missing fields", "Popuni title, brand, size, price i location.");
+    if (!title || !brand || !size || !priceKM || !location) {
+      Alert.alert("Missing fields", "Popuni sva obavezna polja.");
       return;
     }
 
@@ -37,25 +67,36 @@ export function SellScreen() {
       priceKM: price,
       location: location.trim(),
       condition,
-      imageUrl: imageUrl.trim() || "https://picsum.photos/seed/new/600/600",
+      imageUrl: imageUri ?? "https://picsum.photos/seed/fallback/600/600",
     });
 
-    Alert.alert("Posted", "Oglas je dodan!");
-    // prebacimo usera na Browse tab
+    Alert.alert("Posted", "Oglas je uspješno dodan!");
     navigation.navigate("Browse" as never);
   };
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={styles.container}>
         <Text style={styles.h1}>Sell</Text>
 
-        <Field label="Title" value={title} onChangeText={setTitle} placeholder="npr. Zara kaput" />
-        <Field label="Brand" value={brand} onChangeText={setBrand} placeholder="npr. Zara" />
-        <Field label="Size" value={size} onChangeText={setSize} placeholder="npr. M / 38 / One size" />
-        <Field label="Price (KM)" value={priceKM} onChangeText={setPriceKM} placeholder="npr. 50" keyboardType="numeric" />
-        <Field label="Location" value={location} onChangeText={setLocation} placeholder="npr. Sarajevo" />
-        <Field label="Image URL" value={imageUrl} onChangeText={setImageUrl} placeholder="https://..." />
+        <Pressable onPress={pickImage} style={styles.imagePicker}>
+          {imageUri ? (
+            <Image source={{ uri: imageUri }} style={styles.imagePreview} />
+          ) : (
+            <Text style={styles.imagePlaceholder}>+ Add photo</Text>
+          )}
+        </Pressable>
+
+        <Field label="Title" value={title} onChangeText={setTitle} />
+        <Field label="Brand" value={brand} onChangeText={setBrand} />
+        <Field label="Size" value={size} onChangeText={setSize} />
+        <Field
+          label="Price (KM)"
+          value={priceKM}
+          onChangeText={setPriceKM}
+          keyboardType="numeric"
+        />
+        <Field label="Location" value={location} onChangeText={setLocation} />
 
         <Text style={styles.label}>Condition</Text>
         <View style={styles.row}>
@@ -65,19 +106,17 @@ export function SellScreen() {
               <Pressable
                 key={c}
                 onPress={() => setCondition(c)}
-                style={({ pressed }) => [
-                  styles.chip,
-                  active && styles.chipActive,
-                  pressed && { opacity: 0.9 },
-                ]}
+                style={[styles.chip, active && styles.chipActive]}
               >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>{c}</Text>
+                <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                  {c}
+                </Text>
               </Pressable>
             );
           })}
         </View>
 
-        <Pressable onPress={submit} style={({ pressed }) => [styles.button, pressed && { opacity: 0.9 }]}>
+        <Pressable onPress={submit} style={styles.button}>
           <Text style={styles.buttonText}>Post listing</Text>
         </Pressable>
       </ScrollView>
@@ -89,7 +128,6 @@ function Field(props: {
   label: string;
   value: string;
   onChangeText: (t: string) => void;
-  placeholder?: string;
   keyboardType?: "default" | "numeric";
 }) {
   return (
@@ -98,8 +136,6 @@ function Field(props: {
       <TextInput
         value={props.value}
         onChangeText={props.onChangeText}
-        placeholder={props.placeholder}
-        placeholderTextColor="#9CA3AF"
         keyboardType={props.keyboardType ?? "default"}
         style={styles.input}
       />
@@ -109,8 +145,23 @@ function Field(props: {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#F6F7FB" },
-  container: { padding: 16, gap: 12, paddingBottom: 30 },
-  h1: { fontSize: 22, fontWeight: "900", color: "#111827", marginBottom: 6 },
+  container: { padding: 16, gap: 12 },
+
+  h1: { fontSize: 22, fontWeight: "900", color: "#111827" },
+
+  imagePicker: {
+    height: 220,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#ECECEC",
+    backgroundColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  imagePreview: { width: "100%", height: "100%" },
+  imagePlaceholder: { color: "#6B7280", fontWeight: "700" },
+
   label: { fontSize: 12, fontWeight: "800", color: "#6B7280" },
   input: {
     backgroundColor: "#fff",
@@ -119,10 +170,10 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 14,
-    color: "#111827",
   },
+
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+
   chip: {
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -134,6 +185,7 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: "#111827", borderColor: "#111827" },
   chipText: { fontSize: 12, fontWeight: "700", color: "#111827" },
   chipTextActive: { color: "#fff" },
+
   button: {
     marginTop: 8,
     backgroundColor: "#111827",
@@ -141,5 +193,5 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: "center",
   },
-  buttonText: { color: "#fff", fontSize: 14, fontWeight: "800" },
+  buttonText: { color: "#fff", fontWeight: "800" },
 });
