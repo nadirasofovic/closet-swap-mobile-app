@@ -6,16 +6,10 @@ import { RootStackParamList, TabParamList } from "./src/navigation/types";
 import { BrowseScreen } from "./src/screens/BrowseScreen";
 import { ListingDetailsScreen } from "./src/screens/ListingDetailsScreen";
 import { FavoritesScreen } from "./src/screens/FavoritesScreen";
+import { SellScreen } from "./src/screens/SellScreen";
 import { FavoritesProvider } from "./src/context/FavoritesContext";
+import { ListingsProvider } from "./src/context/ListingsContext";
 import { View, Text } from "react-native";
-
-function SellScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <Text>Sell (coming)</Text>
-    </View>
-  );
-}
 
 function ProfileScreen() {
   return (
@@ -42,16 +36,22 @@ function Tabs() {
 export default function App() {
   return (
     <FavoritesProvider>
-      <NavigationContainer>
-        <Stack.Navigator>
-          <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
-          <Stack.Screen
-            name="ListingDetails"
-            component={ListingDetailsScreen}
-            options={{ title: "Oglas" }}
-          />
-        </Stack.Navigator>
-      </NavigationContainer>
+      <ListingsProvider>
+        <NavigationContainer>
+          <Stack.Navigator>
+            <Stack.Screen
+              name="Tabs"
+              component={Tabs}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="ListingDetails"
+              component={ListingDetailsScreen}
+              options={{ title: "Oglas" }}
+            />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </ListingsProvider>
     </FavoritesProvider>
   );
 }

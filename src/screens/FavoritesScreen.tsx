@@ -3,19 +3,20 @@ import { FlatList, SafeAreaView, StyleSheet, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/types";
-import { mockListings } from "../data/mockListings";
 import { useFavorites } from "../context/FavoritesContext";
 import { ListingCard } from "../components/ListingCard";
+import { useListings } from "../context/ListingsContext";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export function FavoritesScreen() {
   const navigation = useNavigation<NavigationProp>();
   const { favoriteIds } = useFavorites();
+  const { listings } = useListings();
 
   const favorites = useMemo(
-    () => mockListings.filter((x) => favoriteIds.has(x.id)),
-    [favoriteIds]
+    () => listings.filter((x) => favoriteIds.has(x.id)),
+    [favoriteIds, listings]
   );
 
   return (
@@ -29,7 +30,9 @@ export function FavoritesScreen() {
           renderItem={({ item }) => (
             <ListingCard
               item={item}
-              onPress={() => navigation.navigate("ListingDetails", { id: item.id })}
+              onPress={() =>
+                navigation.navigate("ListingDetails", { id: item.id })
+              }
             />
           )}
           showsVerticalScrollIndicator={false}

@@ -1,10 +1,18 @@
 import React, { useMemo, useState } from "react";
-import { FlatList, SafeAreaView, StyleSheet, Text, TextInput, View, Pressable } from "react-native";
-import { mockListings } from "../data/mockListings";
-import { ListingCard } from "../components/ListingCard";
+import {
+  FlatList,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  Pressable,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/types";
+import { ListingCard } from "../components/ListingCard";
+import { useListings } from "../context/ListingsContext";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -14,6 +22,7 @@ const MAX_PRICES = ["All", "30", "50", "80"] as const;
 
 export function BrowseScreen() {
   const navigation = useNavigation<NavigationProp>();
+  const { listings } = useListings();
 
   const [query, setQuery] = useState("");
   const [size, setSize] = useState<(typeof SIZES)[number]>("All");
@@ -23,7 +32,7 @@ export function BrowseScreen() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    return mockListings.filter((x) => {
+    return listings.filter((x) => {
       const matchesQuery =
         q.length === 0 ||
         x.title.toLowerCase().includes(q) ||
@@ -33,12 +42,11 @@ export function BrowseScreen() {
       const matchesSize = size === "All" || x.size === size;
       const matchesBrand = brand === "All" || x.brand === brand;
 
-      const matchesPrice =
-        maxPrice === "All" || x.priceKM <= Number(maxPrice);
+      const matchesPrice = maxPrice === "All" || x.priceKM <= Number(maxPrice);
 
       return matchesQuery && matchesSize && matchesBrand && matchesPrice;
     });
-  }, [query, size, brand, maxPrice]);
+  }, [listings, query, size, brand, maxPrice]); // ✅ listings mora biti ovdje
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -56,7 +64,12 @@ export function BrowseScreen() {
         <View style={styles.filters}>
           <FilterGroup label="Size" options={SIZES} value={size} onChange={setSize} />
           <FilterGroup label="Brand" options={BRANDS} value={brand} onChange={setBrand} />
-          <FilterGroup label="Max KM" options={MAX_PRICES} value={maxPrice} onChange={setMaxPrice} />
+          <FilterGroup
+            label="Max KM"
+            options={MAX_PRICES}
+            value={maxPrice}
+            onChange={setMaxPrice}
+          />
         </View>
 
         <FlatList
@@ -65,7 +78,9 @@ export function BrowseScreen() {
           renderItem={({ item }) => (
             <ListingCard
               item={item}
-              onPress={() => navigation.navigate("ListingDetails", { id: item.id })}
+              onPress={() =>
+                navigation.navigate("ListingDetails", { id: item.id })
+              }
             />
           )}
           showsVerticalScrollIndicator={false}
@@ -124,7 +139,13 @@ function FilterGroup<T extends readonly string[]>({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#F6F7FB" },
   container: { flex: 1, padding: 16 },
-  h1: { fontSize: 22, fontWeight: "900", color: "#111827", marginBottom: 10 },
+
+  h1: {
+    fontSize: 22,
+    fontWeight: "900",
+    color: "#111827",
+    marginBottom: 10,
+  },
 
   search: {
     backgroundColor: "#fff",
@@ -139,9 +160,11 @@ const styles = StyleSheet.create({
   },
 
   filters: { gap: 12, marginBottom: 12 },
+
   filterLabel: { fontSize: 12, fontWeight: "800", color: "#6B7280" },
 
   chipsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+
   chip: {
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -150,10 +173,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#ECECEC",
   },
+
   chipActive: {
     backgroundColor: "#111827",
     borderColor: "#111827",
   },
+
   chipText: { fontSize: 12, fontWeight: "700", color: "#111827" },
   chipTextActive: { color: "#fff" },
 });
