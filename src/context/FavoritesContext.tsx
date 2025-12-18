@@ -7,6 +7,7 @@ type FavoritesContextValue = {
   favoriteIds: Set<string>;
   isFavorite: (id: string) => boolean;
   toggleFavorite: (id: string) => void;
+  removeFavorite: (id: string) => void; 
   clearFavorites: () => void;
 };
 
@@ -54,12 +55,25 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
       });
     };
 
+    const removeFavorite = (id: string) => {
+      setFavoriteIds((prev) => {
+        if (!prev.has(id)) return prev;
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    };
+
     const clearFavorites = () => setFavoriteIds(new Set());
 
-    return { favoriteIds, isFavorite, toggleFavorite, clearFavorites };
+    return { favoriteIds, isFavorite, toggleFavorite, removeFavorite, clearFavorites };
   }, [favoriteIds]);
 
-  return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
+  return (
+    <FavoritesContext.Provider value={value}>
+      {children}
+    </FavoritesContext.Provider>
+  );
 }
 
 export function useFavorites() {

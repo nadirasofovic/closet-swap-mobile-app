@@ -8,6 +8,7 @@ const STORAGE_KEY = "closetswap:listings:v1";
 type ListingsContextValue = {
   listings: Listing[];
   addListing: (listing: Omit<Listing, "id">) => void;
+  removeListing: (id: string) => void; // ✅ KORAK 1
   setListings: React.Dispatch<React.SetStateAction<Listing[]>>;
 };
 
@@ -23,7 +24,9 @@ export function ListingsProvider({ children }: { children: React.ReactNode }) {
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw) as Listing[];
-          if (Array.isArray(parsed) && parsed.length > 0) setListings(parsed);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setListings(parsed);
+          }
         }
       } catch (e) {
       } finally {
@@ -48,10 +51,18 @@ export function ListingsProvider({ children }: { children: React.ReactNode }) {
       setListings((prev) => [{ id, ...listing }, ...prev]);
     };
 
-    return { listings, addListing, setListings };
+    const removeListing = (id: string) => {
+      setListings((prev) => prev.filter((x) => x.id !== id));
+    };
+
+    return { listings, addListing, removeListing, setListings };
   }, [listings]);
 
-  return <ListingsContext.Provider value={value}>{children}</ListingsContext.Provider>;
+  return (
+    <ListingsContext.Provider value={value}>
+      {children}
+    </ListingsContext.Provider>
+  );
 }
 
 export function useListings() {
@@ -59,3 +70,4 @@ export function useListings() {
   if (!ctx) throw new Error("useListings must be used within ListingsProvider");
   return ctx;
 }
+

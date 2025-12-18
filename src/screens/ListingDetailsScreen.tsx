@@ -1,18 +1,41 @@
 import React, { useMemo } from "react";
-import { Image, SafeAreaView, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/types";
 import { useListings } from "../context/ListingsContext";
+import { useFavorites } from "../context/FavoritesContext";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ListingDetails">;
 
-export function ListingDetailsScreen({ route }: Props) {
-  const { listings } = useListings();
+export function ListingDetailsScreen({ route, navigation }: Props) {
+  const { listings, removeListing } = useListings();
+  const { removeFavorite } = useFavorites();
 
   const listing = useMemo(
     () => listings.find((x) => x.id === route.params.id),
     [listings, route.params.id]
   );
+
+  const onDelete = () => {
+    if (!listing) return;
+
+    Alert.alert(
+      "Delete listing?",
+      "Ovo će trajno obrisati oglas.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => {
+            removeListing(listing.id);
+            removeFavorite(listing.id);
+            navigation.goBack();
+          },
+        },
+      ]
+    );
+  };
 
   if (!listing) {
     return (
@@ -39,6 +62,13 @@ export function ListingDetailsScreen({ route }: Props) {
         <Text style={styles.meta}>
           {listing.size} • {listing.condition} • {listing.location}
         </Text>
+
+        <Pressable
+          onPress={onDelete}
+          style={({ pressed }) => [styles.deleteBtn, pressed && { opacity: 0.9 }]}
+        >
+          <Text style={styles.deleteText}>Delete listing</Text>
+        </Pressable>
       </View>
     </SafeAreaView>
   );
@@ -47,14 +77,21 @@ export function ListingDetailsScreen({ route }: Props) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#F6F7FB" },
   image: { width: "100%", height: 360, backgroundColor: "#E5E7EB" },
-  container: { padding: 16, gap: 8 },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
+  container: { padding: 16, gap: 10 },
+  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   brand: { fontSize: 14, fontWeight: "800", color: "#111827" },
   price: { fontSize: 16, fontWeight: "900", color: "#111827" },
   title: { fontSize: 18, fontWeight: "800", color: "#111827" },
   meta: { fontSize: 13, color: "#6B7280" },
+
+  deleteBtn: {
+    marginTop: 12,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#FCA5A5",
+    borderRadius: 14,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  deleteText: { color: "#DC2626", fontWeight: "900" },
 });
