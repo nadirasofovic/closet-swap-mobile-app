@@ -1,15 +1,46 @@
-import React, { createContext, useContext, useMemo, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+const STORAGE_KEY = "closetswap:favorites:v1";
 
 type FavoritesContextValue = {
   favoriteIds: Set<string>;
   isFavorite: (id: string) => boolean;
   toggleFavorite: (id: string) => void;
+  clearFavorites: () => void;
 };
 
 const FavoritesContext = createContext<FavoritesContextValue | null>(null);
 
 export function FavoritesProvider({ children }: { children: React.ReactNode }) {
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const raw = await AsyncStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as string[];
+          if (Array.isArray(parsed)) setFavoriteIds(new Set(parsed));
+        }
+      } catch (e) {
+      } finally {
+        setHydrated(true);
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    (async () => {
+      try {
+        const arr = Array.from(favoriteIds);
+        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      } catch (e) {
+      }
+    })();
+  }, [hydrated, favoriteIds]);
 
   const value = useMemo<FavoritesContextValue>(() => {
     const isFavorite = (id: string) => favoriteIds.has(id);
@@ -23,7 +54,9 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
       });
     };
 
-    return { favoriteIds, isFavorite, toggleFavorite };
+    const clearFavorites = () => setFavoriteIds(new Set());
+
+    return { favoriteIds, isFavorite, toggleFavorite, clearFavorites };
   }, [favoriteIds]);
 
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
