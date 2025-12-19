@@ -10,6 +10,7 @@ export const mockListings: Listing[] = [
     location: "Sarajevo",
     condition: "Good",
     imageUrl: "https://picsum.photos/seed/coat1/600/600",
+    ownerId: "me", 
   },
   {
     id: "2",
@@ -20,6 +21,7 @@ export const mockListings: Listing[] = [
     location: "Mostar",
     condition: "Like New",
     imageUrl: "https://picsum.photos/seed/shoes1/600/600",
+    ownerId: "other",
   },
   {
     id: "3",
@@ -30,6 +32,7 @@ export const mockListings: Listing[] = [
     location: "Tuzla",
     condition: "Good",
     imageUrl: "https://picsum.photos/seed/dress1/600/600",
+    ownerId: "me", 
   },
   {
     id: "4",
@@ -40,5 +43,6 @@ export const mockListings: Listing[] = [
     location: "Zenica",
     condition: "Fair",
     imageUrl: "https://picsum.photos/seed/sweater1/600/600",
+    ownerId: "other",
   },
 ];

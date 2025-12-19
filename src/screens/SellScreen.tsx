@@ -49,7 +49,7 @@ export function SellScreen() {
   };
 
   const submit = () => {
-    if (!title || !brand || !size || !priceKM || !location) {
+    if (!title.trim() || !brand.trim() || !size.trim() || !priceKM.trim() || !location.trim()) {
       Alert.alert("Missing fields", "Popuni sva obavezna polja.");
       return;
     }
@@ -61,6 +61,7 @@ export function SellScreen() {
     }
 
     addListing({
+      ownerId: "me", 
       title: title.trim(),
       brand: brand.trim(),
       size: size.trim(),
@@ -72,14 +73,23 @@ export function SellScreen() {
 
     Alert.alert("Posted", "Oglas je uspješno dodan!");
     navigation.navigate("Browse" as never);
+
+    
+    setTitle("");
+    setBrand("");
+    setSize("");
+    setPriceKM("");
+    setLocation("");
+    setCondition("Good");
+    setImageUri(null);
   };
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Text style={styles.h1}>Sell</Text>
 
-        <Pressable onPress={pickImage} style={styles.imagePicker}>
+        <Pressable onPress={pickImage} style={({ pressed }) => [styles.imagePicker, pressed && { opacity: 0.9 }]}>
           {imageUri ? (
             <Image source={{ uri: imageUri }} style={styles.imagePreview} />
           ) : (
@@ -87,16 +97,17 @@ export function SellScreen() {
           )}
         </Pressable>
 
-        <Field label="Title" value={title} onChangeText={setTitle} />
-        <Field label="Brand" value={brand} onChangeText={setBrand} />
-        <Field label="Size" value={size} onChangeText={setSize} />
+        <Field label="Title" value={title} onChangeText={setTitle} placeholder="npr. Zara kaput" />
+        <Field label="Brand" value={brand} onChangeText={setBrand} placeholder="npr. Zara" />
+        <Field label="Size" value={size} onChangeText={setSize} placeholder="npr. M / 38 / One size" />
         <Field
           label="Price (KM)"
           value={priceKM}
           onChangeText={setPriceKM}
           keyboardType="numeric"
+          placeholder="npr. 50"
         />
-        <Field label="Location" value={location} onChangeText={setLocation} />
+        <Field label="Location" value={location} onChangeText={setLocation} placeholder="npr. Sarajevo" />
 
         <Text style={styles.label}>Condition</Text>
         <View style={styles.row}>
@@ -106,17 +117,19 @@ export function SellScreen() {
               <Pressable
                 key={c}
                 onPress={() => setCondition(c)}
-                style={[styles.chip, active && styles.chipActive]}
+                style={({ pressed }) => [
+                  styles.chip,
+                  active && styles.chipActive,
+                  pressed && { opacity: 0.9 },
+                ]}
               >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                  {c}
-                </Text>
+                <Text style={[styles.chipText, active && styles.chipTextActive]}>{c}</Text>
               </Pressable>
             );
           })}
         </View>
 
-        <Pressable onPress={submit} style={styles.button}>
+        <Pressable onPress={submit} style={({ pressed }) => [styles.button, pressed && { opacity: 0.9 }]}>
           <Text style={styles.buttonText}>Post listing</Text>
         </Pressable>
       </ScrollView>
@@ -128,6 +141,7 @@ function Field(props: {
   label: string;
   value: string;
   onChangeText: (t: string) => void;
+  placeholder?: string;
   keyboardType?: "default" | "numeric";
 }) {
   return (
@@ -136,6 +150,8 @@ function Field(props: {
       <TextInput
         value={props.value}
         onChangeText={props.onChangeText}
+        placeholder={props.placeholder}
+        placeholderTextColor="#9CA3AF"
         keyboardType={props.keyboardType ?? "default"}
         style={styles.input}
       />
@@ -145,7 +161,7 @@ function Field(props: {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#F6F7FB" },
-  container: { padding: 16, gap: 12 },
+  container: { padding: 16, gap: 12, paddingBottom: 30 },
 
   h1: { fontSize: 22, fontWeight: "900", color: "#111827" },
 
@@ -170,6 +186,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 12,
     paddingVertical: 10,
+    fontSize: 14,
+    color: "#111827",
   },
 
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

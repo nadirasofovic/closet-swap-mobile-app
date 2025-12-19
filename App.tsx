@@ -7,18 +7,10 @@ import { BrowseScreen } from "./src/screens/BrowseScreen";
 import { ListingDetailsScreen } from "./src/screens/ListingDetailsScreen";
 import { FavoritesScreen } from "./src/screens/FavoritesScreen";
 import { SellScreen } from "./src/screens/SellScreen";
-import { EditListingScreen } from "./src/screens/EditListingScreen"; 
+import { EditListingScreen } from "./src/screens/EditListingScreen";
+import { ProfileScreen } from "./src/screens/ProfileScreen"; 
 import { FavoritesProvider } from "./src/context/FavoritesContext";
 import { ListingsProvider } from "./src/context/ListingsContext";
-import { View, Text } from "react-native";
-
-function ProfileScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <Text>Profile (coming)</Text>
-    </View>
-  );
-}
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();

@@ -9,4 +9,5 @@ export type Listing = {
   location: string; 
   condition: ListingCondition;
   imageUrl: string; 
+  ownerId: string;
 };
