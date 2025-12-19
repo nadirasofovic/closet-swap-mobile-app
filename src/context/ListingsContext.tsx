@@ -8,7 +8,8 @@ const STORAGE_KEY = "closetswap:listings:v1";
 type ListingsContextValue = {
   listings: Listing[];
   addListing: (listing: Omit<Listing, "id">) => void;
-  removeListing: (id: string) => void; // ✅ KORAK 1
+  removeListing: (id: string) => void;
+  updateListing: (id: string, patch: Partial<Omit<Listing, "id">>) => void; 
   setListings: React.Dispatch<React.SetStateAction<Listing[]>>;
 };
 
@@ -55,7 +56,13 @@ export function ListingsProvider({ children }: { children: React.ReactNode }) {
       setListings((prev) => prev.filter((x) => x.id !== id));
     };
 
-    return { listings, addListing, removeListing, setListings };
+    const updateListing = (id: string, patch: Partial<Omit<Listing, "id">>) => {
+      setListings((prev) =>
+        prev.map((x) => (x.id === id ? { ...x, ...patch } : x))
+      );
+    };
+
+    return { listings, addListing, removeListing, updateListing, setListings };
   }, [listings]);
 
   return (

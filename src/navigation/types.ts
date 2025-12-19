@@ -1,6 +1,7 @@
 export type RootStackParamList = {
   Tabs: undefined;
   ListingDetails: { id: string };
+  EditListing: { id: string }; 
 };
 
 export type TabParamList = {

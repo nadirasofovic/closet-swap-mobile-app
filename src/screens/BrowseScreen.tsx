@@ -46,7 +46,7 @@ export function BrowseScreen() {
 
       return matchesQuery && matchesSize && matchesBrand && matchesPrice;
     });
-  }, [listings, query, size, brand, maxPrice]); // ✅ listings mora biti ovdje
+  }, [listings, query, size, brand, maxPrice]); 
 
   return (
     <SafeAreaView style={styles.safe}>
